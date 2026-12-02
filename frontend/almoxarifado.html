@@ -577,50 +577,39 @@ function verificarAlerta(data) {
         `).join("");
     }
 
-    function darEntrada() {
-        const nome=document.getElementById("emNome").value.trim();
-        const qtb=parseInt(document.getElementById("emQtb").value);
-        const unidade=document.getElementById("emUnidade").value;
-        const categoria=document.getElementById("emCategoria").value;
-        if (!nome) {
-            showToast("⚠️ Digite o nome do medicamento.", "warning");
-            return;
-        }
-        if(!qtb || qtb <=0){
-            showToast("⚠️ Quantidade inválida", "warning");
-            return;
-        }
-        fetch("/esatoque", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                nome,
-                quantidade: qtb,
-                unidade,
-                categoria
-            })
-        })
-        .then(r=> r.json())
-        .then(data => {
-            if(data.erro) {
-                showToast(" ❌ "+data.erro, "error");
-                return;
-            }
-            showToast("✅ "+data.mensagem, "success");
-            document.getElementById("emNome").value="";
-            document.getElementById("emQtb").value= "10";
-            historicoEntradas.unshift({
-                tipo: "entrada",
-                nome: data.medicamento.nome,
-                qtb,
-                unidade: data.medicamento.unidade,
-                hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit"}), responsavel: usuario.nome || "Almoxarifado"
-            });
-            renderizarHistorico();
-            carregarEstoque();
-        })
-        .catch(() => showToast ("❌ Erro ao registrar entrada.", "error"));
+   function darEntrada() {
+    const nome = document.getElementById("emNome").value.trim();
+    const quantidade = parseInt(document.getElementById("emQtd").value);
+    const unidade = document.getElementById("emUnidade").value;
+    const categoria = document.getElementById("emCategoria").value;
+    
+    if (!nome) {
+        showToast("⚠️ Digite o nome do medicamento.", "warning");
+        return;
     }
+    if(!quantidade || quantidade <= 0){
+        showToast("⚠️ Quantidade inválida", "warning");
+        return;
+    }
+    
+    fetch(`${API}/estoque`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, quantidade, unidade, categoria })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.erro) {
+            showToast("❌ " + data.erro, "error");
+            return;
+        }
+        showToast("✅ " + data.mensagem, "success");
+        document.getElementById("emNome").value = "";
+        document.getElementById("emQtd").value = "10";
+        carregarEstoque();
+    })
+    .catch(() => showToast("❌ Erro ao registrar entrada.", "error"));
+}
     function preencherSelectRepor() {
         const sel=document.getElementById("selReporMed");
         sel.innerHTML=`<option value="">-- Selecione-- </option>`;
