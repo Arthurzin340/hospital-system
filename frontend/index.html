@@ -1,27 +1,42 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema Hospitalar</title>
+  <title>Hospital Pro — Acesso ao Sistema</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
   <div class="container-index">
-    <h2>🏥 Sistema Hospitalar</h2>
-    <input id="usuario" placeholder="Usuário">
-    <input id="senha" type="password" placeholder="Senha">
-    <button onclick="login()">Entrar</button>
+    <div class="logo-icon" style="margin: 0 auto 18px; width: 56px; height: 56px; font-size: 1.8rem;">🏥</div>
+    <h2>Hospital Pro</h2>
+    <p class="subtitle">Insira suas credenciais para acessar o painel</p>
+
+    <div class="form-group">
+      <label for="usuario">Usuário</label>
+      <input id="usuario" placeholder="Digite seu login" autocomplete="username">
+    </div>
+
+    <div class="form-group">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+    </div>
+
+    <button onclick="login()" style="margin-top: 8px;">Entrar no Sistema →</button>
+    <p style="margin-top: 20px; font-size: 0.78rem; color: var(--text-muted);">Atalho Admin: Ctrl + Alt + A</p>
   </div>
 
   <script>
-    const API = 'http://localhost:3000';
+    const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:3000' : '';
 
     function login() {
-      const usuario = document.getElementById('usuario').value;
-      const senha = document.getElementById('senha').value;
+      const usuario = document.getElementById('usuario').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+
+      if (!usuario || !senha) {
+        alert("Preencha usuário e senha.");
+        return;
+      }
 
       fetch(`${API}/login`, {
         method: "POST",
@@ -30,19 +45,20 @@
       })
       .then(r => r.json())
       .then(data => {
+        if (data.erro) {
+          alert("Usuário ou senha inválidos.");
+          return;
+        }
+        localStorage.setItem("hospital_user", JSON.stringify({ nome: data.usuario, tipo: data.tipo }));
         if (data.tipo === "triagem") location.href = "triagem.html";
         else if (data.tipo === "medico") location.href = "medico.html";
         else if (data.tipo === "atendimento") location.href = "atendimento.html";
         else if (data.tipo === "almoxarifado") location.href = "almoxarifado.html";
-        else alert("Usuário ou senha inválidos");
+        else alert("Setor não reconhecido.");
       })
-      .catch(err => {
-        console.error(err);
-        alert("Erro ao conectar com o servidor.");
-      });
+      .catch(() => alert("Erro ao conectar com o servidor."));
     }
 
-    // Atalho secreto: Ctrl + Alt + A abre o painel admin
     window.addEventListener('keydown', function (e) {
       if (e.ctrlKey && e.altKey && (e.key === 'a' || e.key === 'A')) {
         e.preventDefault();
@@ -51,5 +67,4 @@
     });
   </script>
 </body>
-
 </html>
