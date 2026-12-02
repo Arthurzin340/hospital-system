@@ -1,34 +1,72 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="pt-BR">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Pro — Recepção</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-  <div class="container">
-    <h2>Atendimento</h2>
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">📋</div>
+      <div>
+        <h1>Hospital Pro — Recepção</h1>
+        <span>Cadastro e Acolhimento de Pacientes</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-outline" onclick="window.open('tv.html', '_blank')">📺 Abrir TV</button>
+      <a href="index.html" class="btn-outline" style="text-decoration: none;">Sair</a>
+    </div>
+  </header>
 
-    <input id="nome" placeholder="Nome">
-    <input id="cpf" placeholder="CPF">
+  <div class="container" style="max-width: 620px;">
+    <h2>Novo Atendimento</h2>
+    <p class="subtitle">Preencha a ficha inicial para encaminhar o paciente à triagem</p>
 
-    <select id="tipo">
-      <option>Convenio</option>
-      <option>Particular</option>
-    </select>
+    <div class="form-group">
+      <label for="nome">Nome Completo do Paciente</label>
+      <input id="nome" placeholder="Ex: Maria da Silva Oliveira" required>
+    </div>
 
-    <input type="file" id="foto">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cpf">CPF</label>
+        <input id="cpf" placeholder="000.000.000-00">
+      </div>
+      <div class="form-group">
+        <label for="tipo">Modalidade de Atendimento</label>
+        <select id="tipo">
+          <option value="Convênio">Convênio Médico</option>
+          <option value="Particular">Particular</option>
+          <option value="SUS">SUS / Emergência</option>
+        </select>
+      </div>
+    </div>
 
-    <button onclick="cadastrar()">Cadastrar</button>
+    <div class="form-group">
+      <label for="foto">Documento / Identificação (Opcional)</label>
+      <input type="file" id="foto" accept="image/*">
+    </div>
+
+    <button onclick="cadastrar()" class="btn-accent" style="margin-top: 10px;">
+      Encaminhar Paciente para Triagem →
+    </button>
   </div>
 
- <script>
-    const API = 'http://localhost:3000';
+  <script>
+    const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:3000' : '';
 
     function cadastrar() {
-      const nome = document.getElementById('nome').value;
-      const cpf = document.getElementById('cpf').value;
+      const nome = document.getElementById('nome').value.trim();
+      const cpf = document.getElementById('cpf').value.trim();
       const tipo = document.getElementById('tipo').value;
+
+      if (!nome) {
+        alert("⚠️ Informe o nome do paciente.");
+        return;
+      }
 
       fetch(`${API}/atendimento`, {
         method: "POST",
@@ -36,16 +74,14 @@
         body: JSON.stringify({ nome, cpf, tipo })
       })
       .then(res => res.json())
-      .then(data => {
-        alert("Paciente enviado para triagem");
-        // Limpar campos se necessário
+      .then(() => {
+        alert("✅ Paciente enviado para triagem com sucesso!");
+        document.getElementById('nome').value = "";
+        document.getElementById('cpf').value = "";
+        document.getElementById('foto').value = "";
       })
-      .catch(err => {
-        console.error(err);
-        alert("Erro ao cadastrar atendimento.");
-      });
+      .catch(() => alert("❌ Erro ao cadastrar atendimento."));
     }
   </script>
 </body>
-
 </html>
