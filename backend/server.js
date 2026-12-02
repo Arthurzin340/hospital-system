@@ -20,7 +20,8 @@ function readDB() {
     pacientes: [],
     triagens: [],
     consultas: [],
-    chamadas: []
+    chamadas: [],
+    estoque: []
   };
 
   if (!fs.existsSync(DB_FILE)) {
@@ -39,7 +40,7 @@ function writeDB(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
-// LOGIN
+// ===== LOGIN =====
 app.post("/login", (req, res) => {
   const db = readDB();
   const { usuario, senha } = req.body;
@@ -53,7 +54,7 @@ app.post("/login", (req, res) => {
   res.json(user);
 });
 
-// CADASTRAR USUÁRIO
+// ===== CADASTRAR USUÁRIO =====
 app.post("/usuario", (req, res) => {
   const { usuario, senha, tipo } = req.body;
 
@@ -75,7 +76,7 @@ app.post("/usuario", (req, res) => {
   res.json({ sucesso: true, id: novo.id });
 });
 
-// LISTAR USUÁRIOS
+// ===== LISTAR USUÁRIOS =====
 app.get("/usuarios", (req, res) => {
   const db = readDB();
   const lista = db.usuarios.map(u => ({
@@ -86,7 +87,7 @@ app.get("/usuarios", (req, res) => {
   res.json(lista);
 });
 
-// ATENDIMENTO
+// ===== ATENDIMENTO =====
 app.post("/atendimento", (req, res) => {
   const db = readDB();
 
@@ -105,13 +106,13 @@ app.post("/atendimento", (req, res) => {
   res.json(paciente);
 });
 
-// LISTAR PACIENTES (Necessário para a Triagem)
+// ===== LISTAR PACIENTES (Para Triagem) =====
 app.get("/pacientes", (req, res) => {
   const db = readDB();
   res.json(db.pacientes || []);
 });
 
-// TRIAGEM
+// ===== TRIAGEM =====
 app.post("/triagem", (req, res) => {
   const db = readDB();
   let risco = req.body.risco;
@@ -142,13 +143,13 @@ app.post("/triagem", (req, res) => {
   res.json(triagem);
 });
 
-// LISTAR TRIAGENS (Para o painel médico)
+// ===== LISTAR TRIAGENS (Para o Médico) =====
 app.get("/triagens", (req, res) => {
   const db = readDB();
   res.json(db.triagens);
 });
 
-// LISTA FIXA DE MEDICAÇÕES
+// ===== LISTA FIXA DE MEDICAÇÕES =====
 app.get("/lista-medicacoes", (req, res) => {
   res.json([
     "Dipirona",
@@ -164,7 +165,7 @@ app.get("/lista-medicacoes", (req, res) => {
   ]);
 });
 
-// CONSULTA
+// ===== CONSULTA MÉDICA =====
 app.post("/consulta", (req, res) => {
   const db = readDB();
 
@@ -183,7 +184,7 @@ app.post("/consulta", (req, res) => {
   res.json(consulta);
 });
 
-// CHAMAR PACIENTE NA TV
+// ===== CHAMAR PACIENTE NA TV =====
 app.post("/tv/chamar", (req, res) => {
   const { paciente, localTipo, localNumero } = req.body;
 
@@ -208,7 +209,7 @@ app.post("/tv/chamar", (req, res) => {
   res.json(chamada);
 });
 
-// TV: última chamada + histórico
+// ===== TV: ÚLTIMA CHAMADA + HISTÓRICO =====
 app.get("/tv/chamada", (req, res) => {
   const db = readDB();
   const chamadas = db.chamadas || [];
@@ -220,7 +221,46 @@ app.get("/tv/chamada", (req, res) => {
   });
 });
 
-// CONFIGURAÇÃO DA PORTA PARA O RENDER
+// ===== ALMOXARIFADO: LISTAR ESTOQUE =====
+app.get("/estoque", (req, res) => {
+  const db = readDB();
+  res.json(db.estoque || []);
+});
+
+// ===== ALMOXARIFADO: CADASTRAR NOVO ITEM =====
+app.post("/estoque", (req, res) => {
+  const db = readDB();
+  if (!db.estoque) db.estoque = [];
+
+  const novo = {
+    id: Date.now(),
+    nome: req.body.nome,
+    quantidade: Number(req.body.quantidade) || 0,
+    unidade: req.body.unidade || "unidades",
+    categoria: req.body.categoria || "Geral"
+  };
+
+  db.estoque.push(novo);
+  writeDB(db);
+  res.json({ mensagem: "Medicamento adicionado com sucesso!", medicamento: novo });
+});
+
+// ===== ALMOXARIFADO: REPOR / ATUALIZAR ESTOQUE =====
+app.patch("/estoque/:id", (req, res) => {
+  const db = readDB();
+  if (!db.estoque) db.estoque = [];
+
+  const item = db.estoque.find(m => m.id == req.params.id);
+  if (!item) return res.status(404).json({ erro: "Item não encontrado" });
+
+  item.quantidade += Number(req.body.quantidade) || 0;
+  if (item.quantidade < 0) item.quantidade = 0;
+
+  writeDB(db);
+  res.json({ mensagem: "Estoque atualizado!", medicamento: item });
+});
+
+// ===== START DO SERVIDOR (Compatível com o Render) =====
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🏥 Hospital Pro rodando na porta ${PORT}`);
