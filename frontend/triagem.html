@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <title>Triagem Hospitalar</title>
   <style>
-    /* ===== Estilos Gerais / Projeto Sentinela ===== */
     :root {
       --fundo: #fbe4e2;
       --superficie: #ffffff;
@@ -78,7 +77,6 @@
       font-size: 1.1rem;
     }
 
-    /* Caixa de Busca Corrigida (Lado a Lado) */
     .busca-box {
       display: flex;
       gap: 12px;
@@ -138,7 +136,6 @@
       background-color: var(--apoio-escura);
     }
 
-    /* Estilo dos Cards de Triagem */
     .card-triagem {
       background: white;
       border-radius: var(--raio-campo);
@@ -229,7 +226,6 @@
       background: var(--tinta);
     }
 
-    /* Cores de Risco */
     .verde { background: #2ecc71; color: #08341c; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; display: inline-block; }
     .amarelo { background: #f6c945; color: #3d2f00; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; display: inline-block; }
     .vermelho { background: #e14b3b; color: #fff; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; display: inline-block; }
@@ -249,14 +245,12 @@
         Digite o Nome ou CPF e pressione <b>ENTER</b> (ou clique em Pesquisar) para filtrar:
       </p>
 
-      <!-- Caixa de Busca com Suporte a Enter -->
       <div class="busca-box">
         <input type="text" id="campoBusca" class="busca-input"
           placeholder="🔍 Pesquisar por Nome ou CPF e aperte Enter..." onkeydown="verificarEnter(event)">
         <button class="btn-pesquisar" onclick="filtrarPacientes()">Pesquisar</button>
       </div>
 
-      <!-- Onde os Cards serão desenhados -->
       <div id="fila-pacientes">
         <p style="color: var(--tinta-suave); text-align: center;">Carregando pacientes...</p>
       </div>
@@ -266,7 +260,10 @@
   </div>
 
   <script>
-    const API = location.port === '3000' ? '' : 'http://localhost:3000';
+    const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+      ? 'http://localhost:3000' 
+      : '';
+      
     let listaPacientesGeral = [];
 
     function carregandoPacientes() {
