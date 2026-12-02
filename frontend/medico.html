@@ -52,89 +52,94 @@
 </div>
 
 <script>
-let triagensCarregadas = [];
+  // Detecta automaticamente se está no localhost ou no Render
+  const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+    ? 'http://localhost:3000' 
+    : ''; // Insira aqui a URL do seu backend no Render se usar domínios separados (ex: 'https://seu-projeto.onrender.com')
 
-function carregar() {
-  fetch("/triagens")
-    .then(r => r.json())
-    .then(data => {
-      triagensCarregadas = data;
-      const div = document.getElementById("triagens");
-      div.innerHTML = "";
+  let triagensCarregadas = [];
 
-      if (data.length === 0) {
-        div.innerHTML = "<p style='color: #666; text-align: center;'>Nenhum paciente aguardando atendimento médico.</p>";
-        return;
-      }
+  function carregar() {
+    fetch(API + "/triagens")
+      .then(r => r.json())
+      .then(data => {
+        triagensCarregadas = data;
+        const div = document.getElementById("triagens");
+        div.innerHTML = "";
 
-      data.forEach((t, index) => {
-        div.innerHTML += `
-          <div class="card">
-            <h3>${t.nome}</h3>
-            <p><b>Sintoma:</b> ${t.sintoma || "Não informado"}</p>
-            <p><b>Temperatura:</b> ${t.temperatura || "Não informada"}°C</p>
-            <p><span class="${t.risco}">${t.risco}</span></p>
-            <p><b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
-            <p><b>Observação:</b> ${t.observacao || "Nenhuma"}</p>
-            <button onclick="selecionar(${index})">Atender</button>
-          </div>
-        `;
+        if (data.length === 0) {
+          div.innerHTML = "<p style='color: #666; text-align: center;'>Nenhum paciente aguardando atendimento médico.</p>";
+          return;
+        }
+
+        data.forEach((t, index) => {
+          div.innerHTML += `
+            <div class="card">
+              <h3>${t.nome}</h3>
+              <p><b>Sintoma:</b> ${t.sintoma || "Não informado"}</p>
+              <p><b>Temperatura:</b> ${t.temperatura || "Não informada"}°C</p>
+              <p><span class="${t.risco}">${t.risco}</span></p>
+              <p><b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
+              <p><b>Observação:</b> ${t.observacao || "Nenhuma"}</p>
+              <button onclick="selecionar(${index})">Atender</button>
+            </div>
+          `;
+        });
       });
-    });
-}
-
-function selecionar(index) {
-  const t = triagensCarregadas[index];
-  document.getElementById("paciente").value = t.nome;
-  document.getElementById("obs").value = t.observacao || "";
-
-  if (t.alergia && t.alergia !== "Nenhuma") {
-    alert("⚠️ Paciente possui alergia: " + t.alergia);
   }
-}
 
-function carregarMedicacoes() {
-  fetch("/lista-medicacoes")
-    .then(r => r.json())
-    .then(data => {
-      const select = document.getElementById("medicacao");
-      select.innerHTML = `<option value="">Selecione a medicação</option>`;
-      data.forEach(med => {
-        const option = document.createElement("option");
-        option.value = med;
-        option.textContent = med;
-        select.appendChild(option);
+  function selecionar(index) {
+    const t = triagensCarregadas[index];
+    document.getElementById("paciente").value = t.nome;
+    document.getElementById("obs").value = t.observacao || "";
+
+    if (t.alergia && t.alergia !== "Nenhuma") {
+      alert("⚠️ Paciente possui alergia: " + t.alergia);
+    }
+  }
+
+  function carregarMedicacoes() {
+    fetch(API + "/lista-medicacoes")
+      .then(r => r.json())
+      .then(data => {
+        const select = document.getElementById("medicacao");
+        select.innerHTML = `<option value="">Selecione a medicação</option>`;
+        data.forEach(med => {
+          const option = document.createElement("option");
+          option.value = med;
+          option.textContent = med;
+          select.appendChild(option);
+        });
       });
+  }
+
+  function salvar() {
+    const paciente = document.getElementById("paciente").value;
+    const diagnostico = document.getElementById("diagnostico").value;
+    const medicacao = document.getElementById("medicacao").value;
+    const obs = document.getElementById("obs").value;
+
+    if (!paciente) { alert("Selecione um paciente clicando em Atender."); return; }
+    if (!medicacao) { alert("Selecione uma medicação."); return; }
+
+    fetch(API + "/consulta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paciente, diagnostico, medicacao, obs })
+    })
+    .then(r => r.json())
+    .then(() => {
+      alert("Consulta salva com sucesso!");
+      document.getElementById("paciente").value = "";
+      document.getElementById("diagnostico").value = "";
+      document.getElementById("medicacao").value = "";
+      document.getElementById("obs").value = "";
+      carregar();
     });
-}
+  }
 
-function salvar() {
-  const paciente = document.getElementById("paciente").value;
-  const diagnostico = document.getElementById("diagnostico").value;
-  const medicacao = document.getElementById("medicacao").value;
-  const obs = document.getElementById("obs").value;
-
-  if (!paciente) { alert("Selecione um paciente clicando em Atender."); return; }
-  if (!medicacao) { alert("Selecione uma medicação."); return; }
-
-  fetch("/consulta", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ paciente, diagnostico, medicacao, obs })
-  })
-  .then(r => r.json())
-  .then(() => {
-    alert("Consulta salva com sucesso!");
-    document.getElementById("paciente").value = "";
-    document.getElementById("diagnostico").value = "";
-    document.getElementById("medicacao").value = "";
-    document.getElementById("obs").value = "";
-    carregar();
-  });
-}
-
-carregar();
-carregarMedicacoes();
+  carregar();
+  carregarMedicacoes();
 </script>
 </body>
 </html>
