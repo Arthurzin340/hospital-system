@@ -22,18 +22,28 @@
     <button onclick="cadastrar()">Cadastrar</button>
   </div>
 
-  <script>
+ <script>
+    const API = 'http://localhost:3000';
+
     function cadastrar() {
-      fetch("http://localhost:3000/atendimento", {
+      const nome = document.getElementById('nome').value;
+      const cpf = document.getElementById('cpf').value;
+      const tipo = document.getElementById('tipo').value;
+
+      fetch(`${API}/atendimento`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nome: nome.value,
-          cpf: cpf.value,
-          tipo: tipo.value
-        })
+        body: JSON.stringify({ nome, cpf, tipo })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert("Paciente enviado para triagem");
+        // Limpar campos se necessário
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Erro ao cadastrar atendimento.");
       });
-      alert("Paciente enviado para triagem");
     }
   </script>
 </body>
