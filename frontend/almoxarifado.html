@@ -1,720 +1,354 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Pro - Almoxarifado</title>
-    <style>
-        :root {
-            --fundo: #fbe4e2;
-            --superficie: #ffffff;
-            --tinta: #2b2433;
-            --tinta-suave: #6d6477;
-            --borda: #e6d6d8;
-            --primaria: #e0692a;
-            --primaria-escura: #c4561b;
-            --primaria-clara: #fde6d6;
-            --apoio: #1f8fa8;
-            --apoio-escura: #177187;
-            --destaque-fundo: #eef4fb;
-            --destaque-borda: #c9dcf0;
-            --raio: 16px;
-            --raio-campo: 10px;
-            --sombra: 0 12px 32px rgba(43, 36, 51, 0.08);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-            font-size: 16px;
-            line-height: 1.5;
-            color: var(--tinta);
-            background: var(--fundo);
-        }
-
-        .navbar {
-            background: var(--superficie);
-            border-bottom: 2px solid var(--borda);
-            padding: 16px 32px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-        }
-
-        .nav-brand {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .logo-icon {
-            font-size: 1.8rem;
-            background: var(--primaria-clara);
-            width: 48px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-        }
-
-        .nav-brand h1 {
-            margin: 0;
-            font-size: 1.25rem;
-            color: var(--tinta);
-        }
-
-        .nav-brand span {
-            font-size: 0.85rem;
-            color: var(--tinta-suave);
-        }
-
-        .user-pill {
-            background: var(--destaque-fundo);
-            border: 1px solid var(--destaque-borda);
-            padding: 8px 16px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: var(--apoio-escura);
-        }
-
-        .container {
-            width: 92%;
-            max-width: 900px;
-            margin: 32px auto;
-        }
-
-        .alerta-estoque {
-            background: #fde8e8;
-            border: 1px solid #f8b4b4;
-            color: #9b1c1c;
-            padding: 14px 18px;
-            border-radius: var(--raio-campo);
-            margin-bottom: 24px;
-            font-size: 0.95rem;
-        }
-
-        .stats-bar {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-
-        .stat-card {
-            background: var(--superficie);
-            padding: 18px;
-            border-radius: var(--raio);
-            border: 1px solid var(--borda);
-            box-shadow: var(--sombra);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .stat-icon {
-            font-size: 1.4rem;
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            background: #f4eff5;
-            flex-shrink: 0;
-        }
-
-        .stat-value {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--tinta);
-            line-height: 1;
-        }
-
-        .stat-label {
-            font-size: 0.78rem;
-            color: var(--tinta-suave);
-            margin-top: 4px;
-            font-weight: 600;
-        }
-
-        .card {
-            background: var(--superficie);
-            border-radius: var(--raio);
-            border-top: 6px solid var(--primaria);
-            box-shadow: var(--sombra);
-            padding: 32px;
-        }
-
-        .card-header h2 {
-            margin: 0 0 20px 0;
-            font-size: 1.4rem;
-            color: var(--tinta);
-        }
-
-        .entrada-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 24px;
-            border-bottom: 1px solid var(--borda);
-            padding-bottom: 12px;
-        }
-
-        .tab-btn {
-            background: transparent;
-            border: none;
-            padding: 10px 18px;
-            font-weight: 600;
-            color: var(--tinta-suave);
-            cursor: pointer;
-            border-radius: var(--raio-campo);
-            transition: all 0.2s;
-            font-size: 0.9rem;
-        }
-
-        .tab-btn:hover {
-            background: var(--destaque-fundo);
-            color: var(--apoio);
-        }
-
-        .tab-btn.active {
-            background: var(--primaria-clara);
-            color: var(--primaria-escura);
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-            text-align: left;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--tinta);
-            margin-bottom: 6px;
-        }
-
-        label small {
-            font-weight: 400;
-            color: var(--tinta-suave);
-        }
-
-        input,
-        select,
-        textarea {
-            width: 100%;
-            padding: 12px 14px;
-            font: inherit;
-            color: var(--tinta);
-            background: #fff;
-            border: 1.5px solid var(--borda);
-            border-radius: var(--raio-campo);
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: none;
-            border-color: var(--primaria);
-            box-shadow: 0 0 0 4px rgba(224, 105, 42, 0.18);
-        }
-
-        .btn-full {
-            width: 100%;
-            margin-top: 12px;
-            padding: 14px;
-            font: inherit;
-            font-weight: 700;
-            color: #fff;
-            border: 0;
-            border-radius: var(--raio-campo);
-            cursor: pointer;
-            background: var(--primaria);
-            transition: background 0.15s, transform 0.1s;
-        }
-
-        .btn-full:hover {
-            background: var(--primaria-escura);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Pro — Almoxarifado</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      padding: 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-icon {
+      font-size: 1.4rem;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      width: auto;
+      background: transparent;
+      color: var(--text-muted);
+      box-shadow: none;
+      padding: 8px 16px;
+    }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+    }
+    .alerta-estoque {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+    }
+  </style>
 </head>
-
 <body>
-
-    <header class="navbar">
-        <div class="nav-brand">
-            <div class="logo-icon">🏥</div>
-            <div>
-                <h1>Hospital Pro - Almoxarifado</h1>
-                <span>Gestão de Entrada e Controle de Estoque</span>
-            </div>
-        </div>
-        <div class="nav-user">
-            <span class="user-pill" id="nomeUsuario">Almoxarifado</span>
-        </div>
-    </header>
-
-    <div class="container">
-        <div class="alerta-estoque" id="alertaEstoque" style="display: none;">
-            <strong>Atenção: </strong> <span id="alertaTexto"></span>
-        </div>
-
-        <div class="stats-bar">
-            <div class="stat-card">
-                <div class="stat-icon">📦</div>
-                <div>
-                    <div class="stat-value" id="statIrens">-</div>
-                    <div class="stat-label">Tipos Cadastrados</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">🟢</div>
-                <div>
-                    <div class="stat-value" id="statOk">-</div>
-                    <div class="stat-label">Estoque Normal</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">🟠</div>
-                <div>
-                    <div class="stat-value" id="statBaixo">-</div>
-                    <div class="stat-label">Estoque Baixo (&lt; 10 un)</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">🚫</div>
-                <div>
-                    <div class="stat-value" id="statZerado">-</div>
-                    <div class="stat-label">Zerado / Esgotado</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <h2>Entrada de Medicamento</h2>
-            </div>
-            <div class="card-body">
-                <div class="entrada-tabs">
-                    <button class="tab-btn active" id="tabNovo" onclick="setTab('novo')">➕ Novo Medicamento</button>
-                    <button class="tab-btn" id="tabRepor" onclick="setTab('repor')">🔄 Repor Existente</button>
-                </div>
-
-                <div id="painelNovo">
-                    <div class="form-group">
-                        <label for="emNome">Nome do Medicamento</label>
-                        <input type="text" id="emNome" placeholder="Ex: Paracetamol 750mg" autocomplete="off">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="emQtd">Quantidade <small>(unidades)</small></label>
-                            <input type="number" id="emQtd" value="10" min="1">
-                        </div>
-                        <div class="form-group">
-                            <label for="emUnidade">Tipo de Unidade</label>
-                            <select id="emUnidade">
-                                <option value="comprimidos">Comprimidos</option>
-                                <option value="cápsula">Cápsulas</option>
-                                <option value="frascos">Frascos</option>
-                                <option value="ampolas">Ampolas</option>
-                                <option value="sachês">Sachês</option>
-                                <option value="unidades">Unidades</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="emCategoria">Categoria Farmacológica</label>
-                        <select id="emCategoria">
-                            <option value="Analgésico/Antipirético">Analgésico / Antipirético</option>
-                            <option value="Antibiótico">Antibiótico</option>
-                            <option value="Anti-inflamatório">Anti-inflamatório</option>
-                            <option value="Antialérgico">Antialérgico</option>
-                            <option value="Protetor Gástrico">Protetor Gástrico</option>
-                            <option value="Antiespasmódico">Antiespasmódico</option>
-                            <option value="Antiemético">Antiemético</option>
-                            <option value="Solução">Solução</option>
-                            <option value="Vitamina/Suplemento">Vitamina / Suplemento</option>
-                            <option value="Geral">Geral</option>
-                        </select>
-                    </div>
-                    <button class="btn-full" onclick="darEntrada()">Registrar Entrada no Estoque</button>
-                </div>
-
-                <div id="painelRepor" style="display: none;">
-                    <div class="form-group">
-                        <label for="selReporMed">Selecionar Medicamento</label>
-                        <select id="selReporMed" class="form-control">
-                            <option value="">-- Selecione --</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="reporQtd">Quantidade a Adicionar</label>
-                        <input type="number" id="reporQtd" class="form-control" value="10" min="1">
-                    </div>
-                    <div class="form-group">
-                        <label for="reporObs">Observasção <small>(opcional)</small></label>
-                        <input type="text" id="reporObs" class="form-control" placeholder="Ex:Nota fiscal NF-001">
-                    </div>
-                    <button class="btn-full purple" onclick="reporEstoque()">Adicionar ao Estoque Existente</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="card" style="margin-top: 20px;">
-            <div class="card-header">
-                <h2>Últimas Entradas Registradas</h2>
-                <button class="btn-sm btn-secondary" onclick="carregarHistoricoEntradas()">🔄️</button>
-            </div>
-            <div class="card-body" id="historicoEntradas">
-                <div class="empty-state">
-                    <div class="empty-icon">📋</div>
-                    <p>Nenhuma entrada registrada ainda.</p>
-                </div>
-            </div>
-        </div>
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">📦</div>
+      <div>
+        <h1>Hospital Pro — Almoxarifado</h1>
+        <span>Controle de Insumos e Farmácia Hospitalar</span>
+      </div>
     </div>
-    <div>
-        <div class="card">
-            <div class="card-header">
-                <h2>📊 Estoque Atual de Medicamentos</h2>
-                <button class="btn-sm btn-secondary" onclick="carregarEstoque()">🔄️ Atualizar</button>
-            </div>
-            <div class="card-body">
-                <div class="search-bar">
-                    <input type="text" class="search-input" id="buscaMed" placeholder="🔍 Buscar Medicamento..."
-                        onclick="filtrarTabela()">
-                </div>
-                <div class="filter-chips" id="filterChips">
-                    <span class="chip active" onclick="setFiltro('todos', this)">Todos</span>
-                </div>
-                <div class="overflow-x:auto">
-                    <table class="estoque-table">
-                        <thead>
-                            <tr>
-                                <th>Medicamento</th>
-                                <th>Categoria</th>
-                                <th>Disponível</th>
-                                <th>Unidade</th>
-                                <th style="text-align:right;">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaEstoque">
-                            <tr>
-                                <td colspan="5">
-                                    <div class="empty-state">
-                                        <div class="empty-icon"></div>
-                                        <p>Carregando...</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+    <div class="nav-actions">
+      <span class="user-pill" id="nomeUsuario">Almoxarifado</span>
+      <a href="index.html" class="btn-outline" style="text-decoration: none;">Sair</a>
+    </div>
+  </header>
 
-            </div>
-        </div>
+  <div class="container">
+    <div class="alerta-estoque" id="alertaEstoque">
+      ⚠️ <span id="alertaTexto"></span>
     </div>
 
-    </div>
-    </div>
-
-    <div class="modal-overlay" id="modalEditar">
-        <div class="modal-box">
-            <div class="moadal-title">✏️ Editar Estoque</div>
-            <div class="form-group"><label id="modalMedNome"
-                    style="font-size:15px; color: var(--dark); margin-bottom: 12px; display: block;"></label>
-                <label>Quantidade a adicionar (negativo para remover):</label>
-                <input type="number" id="modalQtd" class="form-control" value="10">
-            </div>
-            <div class="modal-actions">
-                <button class="btn-sm btn-secondary" style="padding:11px;" onclick="fecharModal()">Cancelar</button>
-                <button class="btn-sm btn-success" style="padding: 11px; flex:2" onclick="confirmarEdicao()">✅
-                    Confirmar</button>
-            </div>
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-icon">💊</div>
+        <div>
+          <div class="stat-value" id="statItens">0</div>
+          <div class="stat-label">Itens Cadastrados</div>
         </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dcfce7;">🟢</div>
+        <div>
+          <div class="stat-value" id="statOk">0</div>
+          <div class="stat-label">Estoque Normal</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7;">🟠</div>
+        <div>
+          <div class="stat-value" id="statBaixo">0</div>
+          <div class="stat-label">Estoque Baixo (&le;10)</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fee2e2;">🚫</div>
+        <div>
+          <div class="stat-value" id="statZerado">0</div>
+          <div class="stat-label">Esgotados</div>
+        </div>
+      </div>
     </div>
 
-    <div id="toast" class="toast"></div>
-    <script>
-        let estoqueGlobal = [];
-        let fitroAtivo = "todos";
-        let editandoId = null;
-        let historicoEntradas = [];
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabNovo" onclick="setTab('novo')">➕ Novo Medicamento</button>
+        <button class="tab-btn" id="tabRepor" onclick="setTab('repor')">🔄 Repor Existente</button>
+      </div>
 
-        const usuario = JSON.parse(localStorage.getItem("hospital_user") || "{}");
-        if (usuario.nome) {
-            document.getElementById("nomeUsuario").textContent = "📦 " + usuario.nome;
-        }
-        function showToast(msg, tipo = "success") {
-            const t = document.getElementById("toast");
-            t.textContent = msg;
-            t.className = `toast toast-${tipo} show`;
-            setTimeout(() => { t.className = "toast"; }, 4000);
-        }
-        function setTab(tab) {
-            document.getElementById("painelNovo").style.display = tab === "novo" ? "block" : "none";
-            document.getElementById("painelRepor").style.display = tab === "repor" ? "block" : "none";
-            document.getElementById("tabNovo").className = "tab-btn" + (tab === "novo" ? "active" : "");
-            document.getElementById("tabRepor").className = "tab-btn" + (tab === "repor" ? "active" : "");
-            if(tab === "repor") preecherSelectRepor();
-        }
+      <div id="painelNovo">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="emNome">Nome do Medicamento</label>
+            <input type="text" id="emNome" placeholder="Ex: Paracetamol 750mg">
+          </div>
+          <div class="form-group">
+            <label for="emQtd">Quantidade Inicial</label>
+            <input type="number" id="emQtd" value="10" min="1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="emUnidade">Unidade</label>
+            <select id="emUnidade">
+              <option value="comprimidos">Comprimidos</option>
+              <option value="cápsulas">Cápsulas</option>
+              <option value="frascos">Frascos</option>
+              <option value="ampolas">Ampolas</option>
+              <option value="unidades">Unidades</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="emCategoria">Categoria</label>
+            <select id="emCategoria">
+              <option value="Analgésico">Analgésico / Antipirético</option>
+              <option value="Antibiótico">Antibiótico</option>
+              <option value="Anti-inflamatório">Anti-inflamatório</option>
+              <option value="Solução">Solução / Soro</option>
+              <option value="Geral">Geral</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="darEntrada()" class="btn-accent">Registrar Entrada no Estoque</button>
+      </div>
 
-        function carregarEstoque() {
-            fetch("/estoque")
-            .then(r => r.json())
-            .then(data => {
-                estoqueGlobal = data;
-                atualizarStats(data);
-                renderizarFiltros(data);
-                renderizarTabela(data);
-                verificarAlertas(data);
-            })
-            .catch(() => showToast("❌ Erro aocarregar estoque", "error"));
-        }
-function atualizarStats(data){
-    document.getElementById('statIrens').textContent = data.length;
-    document.getElementById('statOk').textContent = data.filter(m => m.quantidade > 10).length;
-    document.getElementById('statBaixo').textContent = data.filter(m => m.quantidade > 0 && m.quantidade <= 10).length;
-    document.getElementById('statZerado').textContent = data.filter(m => m.quantidade === 0).length;
-}
+      <div id="painelRepor" style="display: none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="selReporMed">Medicamento</label>
+            <select id="selReporMed">
+              <option value="">-- Selecione --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reporQtd">Quantidade a Adicionar</label>
+            <input type="number" id="reporQtd" value="10" min="1">
+          </div>
+        </div>
+        <button onclick="reporEstoque()">Adicionar ao Estoque</button>
+      </div>
+    </div>
 
-function verificarAlerta(data) {
-    const baixos = data.filter(m => m.quantidade > 0 && m.quantidade <= 10);
-    const zerados = data.filter(m => m.quantidade === 0);
-    const el = document.getElementById('alertaEstoque');
-    const msgs = [];
-    
-    if(zerados.length) msgs.push(`${zerados.length} medicamento(s) zerado(s): ${zerados.map(m => m.nome).join(", ")}`);
-    if(baixos.length) msgs.push(`${baixos.length} com estoque baixo`);
-    
-    if(msgs.length){
-        document.getElementById('alertaTexto').textContent = msgs.join(" | ") + " - repor com urgência!";
-        el.style.display = "flex";
-    } else {
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+        <h3 style="margin:0;">📊 Estoque Atual</h3>
+        <input type="text" id="buscaMed" placeholder="🔍 Filtrar medicamento..." onkeyup="filtrarTabela()" style="max-width: 280px;">
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Medicamento</th>
+              <th>Categoria</th>
+              <th>Quantidade</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaEstoque">
+            <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Carregando estoque...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:3000' : '';
+    let estoqueGlobal = [];
+
+    const usuario = JSON.parse(localStorage.getItem("hospital_user") || "{}");
+    if (usuario.nome) document.getElementById("nomeUsuario").textContent = "👤 " + usuario.nome;
+
+    function setTab(tab) {
+      document.getElementById("painelNovo").style.display = tab === "novo" ? "block" : "none";
+      document.getElementById("painelRepor").style.display = tab === "repor" ? "block" : "none";
+      document.getElementById("tabNovo").classList.toggle("active", tab === "novo");
+      document.getElementById("tabRepor").classList.toggle("active", tab === "repor");
+      if (tab === "repor") preencherSelectRepor();
+    }
+
+    function carregarEstoque() {
+      fetch(`${API}/estoque`)
+        .then(r => r.json())
+        .then(data => {
+          estoqueGlobal = data || [];
+          atualizarStats(estoqueGlobal);
+          verificarAlerta(estoqueGlobal);
+          renderizarTabela(estoqueGlobal);
+        })
+        .catch(() => {
+          document.getElementById("tabelaEstoque").innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Nenhum item ou rota /estoque ainda não configurada.</td></tr>`;
+        });
+    }
+
+    function atualizarStats(data) {
+      document.getElementById('statItens').textContent = data.length;
+      document.getElementById('statOk').textContent = data.filter(m => m.quantidade > 10).length;
+      document.getElementById('statBaixo').textContent = data.filter(m => m.quantidade > 0 && m.quantidade <= 10).length;
+      document.getElementById('statZerado').textContent = data.filter(m => m.quantidade === 0).length;
+    }
+
+    function verificarAlerta(data) {
+      const baixos = data.filter(m => m.quantidade > 0 && m.quantidade <= 10);
+      const zerados = data.filter(m => m.quantidade === 0);
+      const el = document.getElementById('alertaEstoque');
+      const msgs = [];
+      if (zerados.length) msgs.push(`${zerados.length} zerado(s): ${zerados.map(m => m.nome).join(", ")}`);
+      if (baixos.length) msgs.push(`${baixos.length} com estoque baixo`);
+
+      if (msgs.length) {
+        document.getElementById('alertaTexto').textContent = msgs.join(" | ");
+        el.style.display = "block";
+      } else {
         el.style.display = "none";
-    }
-}
-        function renderrizarFiltros(data){
-            const cats=[...new Set(data.map(m=>m.categoria).filter(Boolean))];
-            const el=document.getElementById("filterChips");
-            el.innerHTML=`<span class="chip ${filtroAtivo==='todos'? 'active': ''}" onclick="setFiltro('todos', this)"> Todos</span>`;
-            cats.forEach(c=>{
-                el.innerHTML+=`<span class="chip ${filtroAtivo === c ? 'active' : ''}" onclick="setFiltro('${c}', this)">${c}</span>`;
-            });
-        }
-        function setFiltro(cat, el) {
-            filtroAtivo=cat;
-            document.querySelectorAll(".chip").forEach(c=> c.classList.remove("active"));
-            el.classList.add("active");
-            filtrarTabela();
-    
-
-        function filtrarTabela(){
-            const busca=document.getElementById("buscaMed").value.toLowerCase();
-            const matchCat=filtroAtivo==="todos" || m.categoria===filtroAtivo;
-            const matchBusc=m.nome.toLowerCase().includes(busca) || (m.categoria || "");
-            return matchCat && matchBusc;
-        };
-        renderizarTabela();
-    }
-    function getStockClass(q){
-        if (q === 0) return "stock-empty";
-        if (q <= 5) return "stock-critical";
-        if (q<=10) return "stock-low";
-    }
-    function getStockIcon(q) {
-        if (q===0) return "🚫";
-        if (q<=5) return "🔴";
-        if (q<=10) return "🟡";
-        return "🟢";
-    }
-    function renderizarTabela(data){
-        const tbody=document.getElementById("tabelaEstoque");
-        if (!data || data.length===0) {
-            tbody.innerHTML=`<tr><td colspan="5"><div class="empty-state"><div class="empty-icon"> 📭 </div><p>Nenhum item encontrado.</p></div</td></tr>`;
-            return;
-        }
-        tbody.innerHTML=data.map(m=>`
-        <tr>
-            <td>
-                <div class="med-name">${m.nome}</div>
-            </td>
-            <td><div class="med-cat">${m.categoria || "-"}</div></td>
-            <td>
-                <span class="stock-badge${getStockClass(m.quantidade)}">
-                    ${getStockIcon(m.quantidade)}
-                    ${m.quantidade}
-                </span>
-            </td>
-            <td style="colo:var(-- slate-500); font-size:13px">${m.quantidade || "-"}</td>
-            <td>
-            <div class="action-row">
-                <button class="btn-sm btn-success" onclick=" abrirModaEditar(${m.id}, '${m.nome.replace(/'/g,"\\'")}', ${m.quantidade})">
-                </button>
-            </div>
-        </td>
-    </tr>
-        `).join("");
+      }
     }
 
-   function darEntrada() {
-    const nome = document.getElementById("emNome").value.trim();
-    const quantidade = parseInt(document.getElementById("emQtd").value);
-    const unidade = document.getElementById("emUnidade").value;
-    const categoria = document.getElementById("emCategoria").value;
-    
-    if (!nome) {
-        showToast("⚠️ Digite o nome do medicamento.", "warning");
-        return;
+    function filtrarTabela() {
+      const busca = document.getElementById("buscaMed").value.toLowerCase();
+      const filtrados = estoqueGlobal.filter(m => m.nome.toLowerCase().includes(busca));
+      renderizarTabela(filtrados);
     }
-    if(!quantidade || quantidade <= 0){
-        showToast("⚠️ Quantidade inválida", "warning");
+
+    function renderizarTabela(data) {
+      const tbody = document.getElementById("tabelaEstoque");
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Nenhum medicamento encontrado.</td></tr>`;
         return;
+      }
+      tbody.innerHTML = data.map(m => {
+        const classe = m.quantidade === 0 ? 'vermelho' : m.quantidade <= 10 ? 'amarelo' : 'verde';
+        const status = m.quantidade === 0 ? 'Esgotado' : m.quantidade <= 10 ? 'Baixo' : 'Normal';
+        return `
+          <tr>
+            <td style="font-weight:700;">${m.nome}</td>
+            <td>${m.categoria || "-"}</td>
+            <td>${m.quantidade} ${m.unidade || "un"}</td>
+            <td><span class="badge ${classe}">${status}</span></td>
+          </tr>
+        `;
+      }).join("");
     }
-    
-    fetch(`${API}/estoque`, {
+
+    function darEntrada() {
+      const nome = document.getElementById("emNome").value.trim();
+      const quantidade = parseInt(document.getElementById("emQtd").value);
+      const unidade = document.getElementById("emUnidade").value;
+      const categoria = document.getElementById("emCategoria").value;
+
+      if (!nome || !quantidade || quantidade <= 0) {
+        alert("⚠️ Preencha o nome e uma quantidade válida.");
+        return;
+      }
+
+      fetch(`${API}/estoque`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nome, quantidade, unidade, categoria })
-    })
-    .then(r => r.json())
-    .then(data => {
-        if(data.erro) {
-            showToast("❌ " + data.erro, "error");
-            return;
-        }
-        showToast("✅ " + data.mensagem, "success");
+      })
+      .then(r => r.json())
+      .then(() => {
+        alert("✅ Medicamento registrado!");
         document.getElementById("emNome").value = "";
-        document.getElementById("emQtd").value = "10";
         carregarEstoque();
-    })
-    .catch(() => showToast("❌ Erro ao registrar entrada.", "error"));
-}
-    function preencherSelectRepor() {
-        const sel=document.getElementById("selReporMed");
-        sel.innerHTML=`<option value="">-- Selecione-- </option>`;
-        estoqueGlobal.forEach(m=> {
-            const opt=document.createElement("optoin");
-            opt.value=m.id;
-            opt.textContent=`${m.nome} (atual: ${m.quantidade} ${m.unidade})`; 
-        });
+      });
     }
-    function reporEstoque(){
-        const id=document.getElementById("selReporMed").value;
-        const qtb=parseInt(document.getElementById("reporQtb").value);
-        if(!id) {
-             showToast("⚠️ Selecione um medicamento.", "warning");
-             return;
-        }
-        if(!qtb || qtb <=0) {
-            showToast("⚠️ Quantidade inválida.", "warning");
-            return;
-        }
-        const med=estoqueGlobal.find(m=> m.id == id);
-        fetch(`/estoque/${id}`, {
-            method:"PATCH",
-            headers: { "Content-Type":"application/json"},
-            body: JSON.stringify({ quantidade: qtb })
-        })
-        .then(r=>r.json())
-        .then(data=> {
-        showToast(`✅ + ${qtb} ${data.medicamento.unidade} adicionados! Novo total: ${data.medicamento.quantidade}`, "success");
-        document.getElementById("reporQtb").value="10";
-        document.getElementById("reporObd").value="";
-        historicoEntradas.unshift({
-            tipo: "reposicao",
-            nome: data.medicamento.nom,
-            qtb,
-            unidade: data.medicamento.unidade,
-            hora: new Date().toLocaleDateString("pt-BR", { hour: "2-digit", minute:"2-digit"}),
-            responsavel:usuario.nome || "Almoxarifado"
-        });
-        renderizarHistorico();
-        carregarEstoque();
-        })
-        .catch(()=> showToast("❌ Erro ao repor estoque.", "error"));
-    }
-    function abrirModalEditar(id, nome, qtbAtual) {
-        editandoId= id;
-        document.getElementById("modalMedNome").textContent=`💊 ${nome} - Estoque atual: ${qtbAtual}`;
-        document.getElementById("modalQtb").value="10";
-        document.getElementById("modalEditar").classList.add("open");
-    }
-    function fecharModal(){
-        document.getElementById("modalEditar").classList.remove("open");
-        editandoId=null;
-    }
-    function confirmarEdicao(){
-        const qtb=parseInt(document.getElementById("modalQtb").value);
-        if(isNaN(qtb)){
-            showToast("⚠️ Digite um número válido.", "warning");
-            return;
-        }
-        fetch(`/estoque/${editandoId}`, {
-            method:"PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ quantidade: qtb })
-        })
-        .then(r=>r.json())
-        .then(data=> {
-            const acao=qtb > 0?`+${qtb}`:`${qtb}`;
-            showToast(`✅ ${acao} ${data.medicamento.unidade}. Novo total: ${data.medicamento.quantidade}`, "success");
-            fecharModal();
-            carregarEstoque();
-        })
-        .catch(()=> showToast("❌ Erro ao atualizar.", "error"));
-    }
-    function removerMedicamento(id, nome){
-        if(!confirm(`Tem certeza que deseja REMOVER "${nome}" do estoque?\nEsta ação não pode se desfeita.`)) return;
-        fetch(`/estoque/${id}`, { method: "DELETE" })
-        .then(r=>r.json())
-        .then(()=> {
-            showToast(`🗑️ "${nome}" removido do estoque`, "success");
-            carregarEstoque();
-        })
-        .catch(()=> showToast("❌ Erro ao remover.", "error"));
-    }
-    function carregarHistoricoEntradas(){
-        renderizarHistorico();
-    }
-    function renderizarHistorico(){
-        const div=document.getElementById("historicoEntradas");
-        if(historicoEntradas.length===0){
-            div=innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>Nenhuma entrada registrada nesta sessão.</p></div`;
-            return;
-        }
-        div.innerHTML=historicoEntradas.slice(0, 15).map(h=>`
-        <div class="hist-item">
-            <div class="hist-icon ${h.tipo==='reposicao'? 'entrada': 'entrada'}">
-                ${h.tipo==='reposicao'?'📦':'📤'}
-                </div>
-                <div class="hist-info">
-                    <div class="hist-med">${h.nome}</div>
-                    <div class="hist-sub">🕐${h.hora}
-            `)
-    }
-    
-</script>
-</body>
 
+    function preencherSelectRepor() {
+      const sel = document.getElementById("selReporMed");
+      sel.innerHTML = `<option value="">-- Selecione --</option>` +
+        estoqueGlobal.map(m => `<option value="${m.id}">${m.nome} (${m.quantidade} ${m.unidade})</option>`).join('');
+    }
+
+    function reporEstoque() {
+      const id = document.getElementById("selReporMed").value;
+      const quantidade = parseInt(document.getElementById("reporQtd").value);
+      if (!id || !quantidade || quantidade <= 0) return;
+
+      fetch(`${API}/estoque/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantidade })
+      })
+      .then(r => r.json())
+      .then(() => {
+        alert("✅ Estoque atualizado!");
+        carregarEstoque();
+      });
+    }
+
+    carregarEstoque();
+  </script>
+</body>
 </html>
