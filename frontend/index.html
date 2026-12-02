@@ -17,27 +17,29 @@
   </div>
 
   <script>
+    const API = 'http://localhost:3000';
+
     function login() {
-      fetch("http://localhost:3000/login", {
+      const usuario = document.getElementById('usuario').value;
+      const senha = document.getElementById('senha').value;
+
+      fetch(`${API}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          usuario: document.getElementById('usuario').value,
-          senha: document.getElementById('senha').value
-        })
+        body: JSON.stringify({ usuario, senha })
       })
-        .then(r => r.json())
-        .then(data => {
-          if (data.tipo === "triagem") location.href = "triagem.html";
-          else if (data.tipo === "medico") location.href = "medico.html";
-          else if (data.tipo === "atendimento") location.href = "atendimento.html";
-          else if (data.tipo === "almoxarifado") location.href = "almoxarifado.html";
-          else alert("Usuário ou senha inválidos");
-        })
-        .catch(err => {
-          console.error(err);
-          alert("Erro ao conectar com o servidor.");
-        });
+      .then(r => r.json())
+      .then(data => {
+        if (data.tipo === "triagem") location.href = "triagem.html";
+        else if (data.tipo === "medico") location.href = "medico.html";
+        else if (data.tipo === "atendimento") location.href = "atendimento.html";
+        else if (data.tipo === "almoxarifado") location.href = "almoxarifado.html";
+        else alert("Usuário ou senha inválidos");
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Erro ao conectar com o servidor.");
+      });
     }
 
     // Atalho secreto: Ctrl + Alt + A abre o painel admin
