@@ -8,8 +8,10 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
+// Servir os ficheiros do frontend
 app.use(express.static(path.join(__dirname, "../frontend")));
 
+// Caminho para o db.json dentro da pasta backend
 const DB_FILE = path.join(__dirname, "db.json");
 
 function readDB() {
@@ -25,8 +27,12 @@ function readDB() {
     return vazio;
   }
 
-  // Garante que todas as listas existam, mesmo se o db.json for antigo
-  return { ...vazio, ...JSON.parse(fs.readFileSync(DB_FILE)) };
+  try {
+    const data = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+    return { ...vazio, ...data };
+  } catch (err) {
+    return vazio;
+  }
 }
 
 function writeDB(data) {
@@ -36,22 +42,18 @@ function writeDB(data) {
 // LOGIN
 app.post("/login", (req, res) => {
   const db = readDB();
+  const { usuario, senha } = req.body;
 
-  const user = db.usuarios.find(u =>
-    u.usuario === req.body.usuario &&
-    u.senha === req.body.senha
-  );
+  const user = db.usuarios.find(u => u.usuario === usuario && u.senha === senha);
 
   if (!user) {
-    return res.status(401).json({
-      erro: "Login inválido"
-    });
+    return res.status(401).json({ erro: "Login inválido" });
   }
 
   res.json(user);
 });
 
-// CADASTRAR USUÁRIO (usado pelo admin.html)
+// CADASTRAR USUÁRIO
 app.post("/usuario", (req, res) => {
   const { usuario, senha, tipo } = req.body;
 
@@ -60,39 +62,31 @@ app.post("/usuario", (req, res) => {
   }
 
   const db = readDB();
-
   const jaExiste = db.usuarios.some(u => u.usuario === usuario);
+  
   if (jaExiste) {
     return res.status(400).json({ erro: "Esse usuário já existe" });
   }
 
-  const novo = {
-    id: Date.now(),
-    usuario,
-    senha,
-    tipo
-  };
-
+  const novo = { id: Date.now(), usuario, senha, tipo };
   db.usuarios.push(novo);
   writeDB(db);
 
   res.json({ sucesso: true, id: novo.id });
 });
 
-// LISTAR USUÁRIOS (sem enviar a senha)
+// LISTAR USUÁRIOS
 app.get("/usuarios", (req, res) => {
   const db = readDB();
-
   const lista = db.usuarios.map(u => ({
     id: u.id,
     usuario: u.usuario,
     tipo: u.tipo
   }));
-
   res.json(lista);
 });
 
-// ATENDIMENTO (cria o paciente e já chama na TV)
+// ATENDIMENTO
 app.post("/atendimento", (req, res) => {
   const db = readDB();
 
@@ -106,25 +100,20 @@ app.post("/atendimento", (req, res) => {
   };
 
   db.pacientes.push(paciente);
-
-  // registra a chamada para a TV
-  db.chamadas.push({
-    id: paciente.id,
-    paciente: paciente.nome,
-    localTipo: req.body.localTipo || "GUICHÊ",
-    localNumero: req.body.localNumero || "1",
-    createdAt: new Date()
-  });
-
   writeDB(db);
 
   res.json(paciente);
 });
 
+// LISTAR PACIENTES (Necessário para a Triagem)
+app.get("/pacientes", (req, res) => {
+  const db = readDB();
+  res.json(db.pacientes || []);
+});
+
 // TRIAGEM
 app.post("/triagem", (req, res) => {
   const db = readDB();
-
   let risco = req.body.risco;
 
   if (req.body.temperatura >= 39) {
@@ -153,7 +142,7 @@ app.post("/triagem", (req, res) => {
   res.json(triagem);
 });
 
-// LISTAR TRIAGENS
+// LISTAR TRIAGENS (Para o painel médico)
 app.get("/triagens", (req, res) => {
   const db = readDB();
   res.json(db.triagens);
@@ -194,14 +183,8 @@ app.post("/consulta", (req, res) => {
   res.json(consulta);
 });
 
-// MEDICAÇÕES
-app.get("/medicacoes", (req, res) => {
-  const db = readDB();
-  res.json(db.consultas);
-});
-
-// CHAMAR PACIENTE (qualquer tela pode chamar esta rota)
-app.post("/chamar", (req, res) => {
+// CHAMAR PACIENTE NA TV
+app.post("/tv/chamar", (req, res) => {
   const { paciente, localTipo, localNumero } = req.body;
 
   if (!paciente) {
@@ -218,16 +201,18 @@ app.post("/chamar", (req, res) => {
     createdAt: new Date()
   };
 
+  if (!db.chamadas) db.chamadas = [];
   db.chamadas.push(chamada);
   writeDB(db);
 
   res.json(chamada);
 });
 
-// TV: última chamada + histórico (mais recentes primeiro)
+// TV: última chamada + histórico
 app.get("/tv/chamada", (req, res) => {
   const db = readDB();
-  const ordenadas = [...db.chamadas].reverse();
+  const chamadas = db.chamadas || [];
+  const ordenadas = [...chamadas].reverse();
 
   res.json({
     chamada: ordenadas[0] || null,
@@ -235,7 +220,8 @@ app.get("/tv/chamada", (req, res) => {
   });
 });
 
-// START
-app.listen(3000, () => {
-  console.log("🏥 Hospital Pro rodando em http://localhost:3000");
+// CONFIGURAÇÃO DA PORTA PARA O RENDER
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`🏥 Hospital Pro rodando na porta ${PORT}`);
 });
