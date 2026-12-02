@@ -1,397 +1,165 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Triagem Hospitalar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Pro — Triagem</title>
+  <link rel="stylesheet" href="css/style.css">
   <style>
-    :root {
-      --fundo: #fbe4e2;
-      --superficie: #ffffff;
-      --tinta: #2b2433;
-      --tinta-suave: #6d6477;
-      --borda: #e6d6d8;
-      --primaria: #e0692a;
-      --primaria-escura: #c4561b;
-      --primaria-clara: #fde6d6;
-      --apoio: #1f8fa8;
-      --apoio-escura: #177187;
-      --raio: 16px;
-      --raio-campo: 10px;
-      --sombra: 0 12px 32px rgba(43, 36, 51, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
-      color: var(--tinta);
-      background: var(--fundo);
-      padding: 24px 16px 48px;
-    }
-
-    .container {
-      width: 92%;
-      max-width: 900px;
-      margin: 32px auto;
-      background: var(--superficie);
-      border-radius: var(--raio);
-      border-top: 6px solid var(--primaria);
-      box-shadow: var(--sombra);
-      padding: 32px;
-      text-align: left;
-    }
-
-    .header-flex {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .header-flex h2 {
-      margin: 0;
-      color: var(--tinta);
-      font-size: 1.5rem;
-    }
-
-    .pacientes-container {
-      background: #f8fafc;
-      border-radius: var(--raio-campo);
-      padding: 20px;
-      margin-bottom: 20px;
-      border: 1px solid var(--borda);
-    }
-
-    .pacientes-container h3 {
-      margin-top: 0;
-      color: var(--tinta);
-      font-size: 1.1rem;
-    }
-
     .busca-box {
       display: flex;
       gap: 12px;
-      margin-bottom: 15px;
-      align-items: center;
+      margin-bottom: 20px;
     }
-
-    .busca-input {
+    .busca-box input {
       flex: 1;
-      width: auto !important;
-      margin-top: 0 !important;
-      padding: 12px 14px;
-      border: 1.5px solid var(--borda);
-      border-radius: var(--raio-campo);
-      font-size: 15px;
-      background: #fff;
-      color: var(--tinta);
     }
-
-    .busca-input:focus {
-      outline: none;
-      border-color: var(--primaria);
-      box-shadow: 0 0 0 4px rgba(224, 105, 42, 0.18);
-    }
-
-    .btn-pesquisar {
-      background-color: var(--apoio);
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      border-radius: var(--raio-campo);
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 15px;
-      width: auto !important;
-      margin-top: 0 !important;
-      transition: background 0.15s;
-    }
-
-    .btn-pesquisar:hover {
-      background-color: var(--apoio-escura);
-    }
-
-    .btn-tv {
-      background-color: var(--apoio);
-      color: white;
-      border: none;
-      padding: 10px 16px;
-      border-radius: var(--raio-campo);
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      transition: background 0.15s;
-    }
-
-    .btn-tv:hover {
-      background-color: var(--apoio-escura);
-    }
-
-    .card-triagem {
-      background: white;
-      border-radius: var(--raio-campo);
-      padding: 20px;
-      margin-bottom: 16px;
-      border: 1px solid var(--borda);
-      box-shadow: 0 2px 8px rgba(43, 36, 51, 0.05);
-    }
-
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--borda);
-      padding-bottom: 10px;
-    }
-
-    .card-header h3 {
-      margin: 0;
-      color: var(--tinta);
-      font-size: 1.2rem;
-    }
-
-    .form-grid {
-      display: grid;
+      flex-wrap: wrap;
       gap: 12px;
+      padding-bottom: 14px;
       margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
-
-    .form-grid label {
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: var(--tinta);
-    }
-
-    .form-grid input,
-    .form-grid select,
-    .form-grid textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1.5px solid var(--borda);
-      border-radius: var(--raio-campo);
-      font: inherit;
-      color: var(--tinta);
-      background: #fff;
-      margin-top: 4px;
-    }
-
-    .form-grid input:focus,
-    .form-grid select:focus,
-    .form-grid textarea:focus {
-      outline: none;
-      border-color: var(--primaria);
-      box-shadow: 0 0 0 4px rgba(224, 105, 42, 0.18);
-    }
-
-    .btn-salvar-card {
-      background-color: var(--primaria);
-      color: white;
-      border: none;
-      padding: 12px;
-      border-radius: var(--raio-campo);
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: bold;
-      width: 100%;
-      transition: background 0.15s;
-    }
-
-    .btn-salvar-card:hover {
-      background-color: var(--primaria-escura);
-    }
-
-    .btn-atualizar {
-      margin-top: 8px;
-      background: var(--tinta-suave);
-      color: white;
-      border: none;
-      padding: 8px 14px;
-      border-radius: var(--raio-campo);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .btn-atualizar:hover {
-      background: var(--tinta);
-    }
-
-    .verde { background: #2ecc71; color: #08341c; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; display: inline-block; }
-    .amarelo { background: #f6c945; color: #3d2f00; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; display: inline-block; }
-    .vermelho { background: #e14b3b; color: #fff; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; display: inline-block; }
   </style>
 </head>
-
 <body>
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">🩺</div>
+      <div>
+        <h1>Hospital Pro — Triagem</h1>
+        <span>Classificação de Risco (Protocolo Manchester)</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-outline" onclick="carregandoPacientes()">🔄 Atualizar Fila</button>
+      <button class="btn-outline" onclick="window.open('tv.html', '_blank')">📺 Abrir TV</button>
+      <a href="index.html" class="btn-outline" style="text-decoration: none;">Sair</a>
+    </div>
+  </header>
+
   <div class="container">
-    <div class="header-flex">
-      <h2>🏥 Triagem Hospitalar</h2>
-      <button class="btn-tv" onclick="window.open('tv.html', '_blank')">📺 Abrir Tela da TV</button>
+    <h2>Fila de Acolhimento</h2>
+    <p class="subtitle">Filtre por nome ou CPF e registre os sinais vitais do paciente</p>
+
+    <div class="busca-box">
+      <input type="text" id="campoBusca" placeholder="🔍 Pesquisar por Nome ou CPF..." onkeyup="filtrarPacientes()">
     </div>
 
-    <div class="pacientes-container">
-      <h3>Pacientes Cadastrados (Aguardando Triagem)</h3>
-      <p style="font-size: 13px; color: var(--tinta-suave); margin-bottom: 12px;">
-        Digite o Nome ou CPF e pressione <b>ENTER</b> (ou clique em Pesquisar) para filtrar:
-      </p>
-
-      <div class="busca-box">
-        <input type="text" id="campoBusca" class="busca-input"
-          placeholder="🔍 Pesquisar por Nome ou CPF e aperte Enter..." onkeydown="verificarEnter(event)">
-        <button class="btn-pesquisar" onclick="filtrarPacientes()">Pesquisar</button>
-      </div>
-
-      <div id="fila-pacientes">
-        <p style="color: var(--tinta-suave); text-align: center;">Carregando pacientes...</p>
-      </div>
-
-      <button class="btn-atualizar" onclick="carregandoPacientes()">🔄 Mostrar Todos / Atualizar Lista</button>
+    <div id="fila-pacientes">
+      <p style="color: var(--text-muted); text-align: center; padding: 24px;">Carregando pacientes...</p>
     </div>
   </div>
 
   <script>
-    const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-      ? 'http://localhost:3000' 
-      : '';
-      
+    const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:3000' : '';
     let listaPacientesGeral = [];
 
     function carregandoPacientes() {
-      fetch(API + '/pacientes')
+      fetch(`${API}/pacientes`)
         .then(r => r.json())
         .then(pacientes => {
           listaPacientesGeral = pacientes.filter(p => p.status === 'triagem' || p.status === 'Aguardando Triagem');
           document.getElementById('campoBusca').value = "";
           exibirCards(listaPacientesGeral);
         })
-        .catch((err) => {
-          console.error("Erro ao carregar pacientes:", err);
-          document.getElementById('fila-pacientes').innerHTML =
-            "<p style='color:red; text-align: center;'>Erro ao conectar com o servidor.</p>";
+        .catch(() => {
+          document.getElementById('fila-pacientes').innerHTML = "<p style='color:var(--danger); text-align:center;'>Erro ao conectar com o servidor.</p>";
         });
-    }
-
-    function verificarEnter(event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        filtrarPacientes();
-      }
     }
 
     function filtrarPacientes() {
       const termo = document.getElementById('campoBusca').value.toLowerCase().trim();
-
-      if (termo === "") {
+      if (!termo) {
         exibirCards(listaPacientesGeral);
         return;
       }
-
-      const filtrados = listaPacientesGeral.filter(p => {
-        const nomeMatch = p.nome && p.nome.toLowerCase().includes(termo);
-        const cpfMatch = p.cpf && p.cpf.toString().includes(termo);
-        return nomeMatch || cpfMatch;
-      });
-
+      const filtrados = listaPacientesGeral.filter(p =>
+        (p.nome && p.nome.toLowerCase().includes(termo)) ||
+        (p.cpf && p.cpf.toString().includes(termo))
+      );
       exibirCards(filtrados);
     }
 
     function exibirCards(lista) {
       const div = document.getElementById('fila-pacientes');
-
       if (lista.length === 0) {
-        div.innerHTML = '<p style="color: var(--tinta-suave); text-align: center; padding: 20px;">Nenhum paciente encontrado com esses dados.</p>';
+        div.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); padding:32px;">Nenhum paciente aguardando triagem no momento.</div>';
         return;
       }
 
-      div.innerHTML = '';
-      lista.forEach((p, index) => {
-        const card = document.createElement('div');
-        card.className = 'card-triagem';
-        card.innerHTML = `
-        <div class="card-header">
-          <div>
-            <h3>${p.nome}</h3>
-            <small style="color: var(--tinta-suave);">CPF: ${p.cpf || "--"} | Tipo: ${p.tipo || "--"}</small>
+      div.innerHTML = lista.map((p, index) => `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 style="margin:0;">${p.nome}</h3>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">CPF: ${p.cpf || "Não informado"} • ${p.tipo || "Geral"}</span>
+            </div>
+            <button class="btn-outline btn-sm" onclick="chamarNaTV('${p.nome.replace(/'/g, "\\'")}')">📺 Chamar na TV</button>
           </div>
-          <button class="btn-tv" onclick="chamarNaTV('${p.nome}')">📺 Chamar na TV</button>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Queixa Principal / Sintoma</label>
+              <select id="sintoma-${index}">
+                <option value="">Selecione o sintoma...</option>
+                <option value="dor_leve">Dor leve</option>
+                <option value="resfriado">Resfriado / Coriza / Tosse</option>
+                <option value="febre">Febre</option>
+                <option value="vomito">Vômito / Diarreia</option>
+                <option value="falta_ar_moderada">Falta de ar moderada</option>
+                <option value="falta_ar_grave">Falta de ar grave</option>
+                <option value="infarto">Dor torácica / Suspeita de infarto</option>
+                <option value="avc">Déficit neurológico / Suspeita de AVC</option>
+                <option value="convulsao">Convulsão</option>
+                <option value="hemorragia">Hemorragia ativa</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Temperatura Corporal (°C)</label>
+              <input type="number" step="0.1" id="temp-${index}" placeholder="Ex: 36.8">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Alergias Conhecidas</label>
+              <input type="text" id="alergia-${index}" placeholder="Ex: Dipirona, Penicilina (ou Nenhuma)">
+            </div>
+            <div class="form-group">
+              <label>Observações Clínicas</label>
+              <input type="text" id="obs-${index}" placeholder="Pressão arterial, saturação, histórico...">
+            </div>
+          </div>
+
+          <button class="btn-accent" onclick="salvarTriagemCard('${p.nome.replace(/'/g, "\\'")}', ${index})">
+            Concluir Triagem e Enviar ao Médico ✓
+          </button>
         </div>
-
-        <div class="form-grid">
-          <div>
-            <label>Sintoma:</label>
-            <select id="sintoma-${index}">
-              <option value="">Selecione o sintoma</option>
-              <option value="dor_leve">Dor leve</option>
-              <option value="resfriado">Resfriado</option>
-              <option value="coriza">Coriza</option>
-              <option value="tosse">Tosse</option>
-              <option value="febre">Febre</option>
-              <option value="vomito">Vômito</option>
-              <option value="diarreia">Diarreia</option>
-              <option value="falta_ar_moderada">Falta de ar moderada</option>
-              <option value="falta_ar_grave">Falta de ar grave</option>
-              <option value="infarto">Suspeita de infarto</option>
-              <option value="avc">Suspeita de AVC</option>
-              <option value="convulsao">Convulsão</option>
-              <option value="hemorragia">Hemorragia</option>
-            </select>
-          </div>
-
-          <div>
-            <label>Temperatura (°C):</label>
-            <input type="number" step="0.1" id="temp-${index}" placeholder="Ex: 36.5">
-          </div>
-
-          <div>
-            <label>Alergias:</label>
-            <input type="text" id="alergia-${index}" placeholder="Alergias (ou Nenhuma)">
-          </div>
-
-          <div>
-            <label>Observações:</label>
-            <textarea id="obs-${index}" placeholder="Observações adicionais" rows="2"></textarea>
-          </div>
-        </div>
-
-        <button class="btn-salvar-card" onclick="salvarTriagemCard('${p.nome}', ${index})">
-          Salvar Triagem de ${p.nome}
-        </button>
-      `;
-        div.appendChild(card);
-      });
+      `).join('');
     }
 
     function chamarNaTV(nome) {
-      fetch(API + '/tv/chamar', {
+      fetch(`${API}/tv/chamar`, {
         method: 'POST',
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          localTipo: 'GUICHÊ',
-          localNumero: '01',
-          paciente: nome
-        })
+        body: JSON.stringify({ localTipo: 'TRIAGEM', localNumero: '01', paciente: nome })
       })
-        .then(r => r.json())
-        .then(() => alert('✅ ' + nome + ' foi chamado na TV!'))
-        .catch(err => alert("Erro ao enviar chamada para a TV."));
+      .then(r => r.json())
+      .then(() => alert(`📺 ${nome} foi chamado(a) no painel da TV!`))
+      .catch(() => alert("Erro ao enviar chamada para a TV."));
     }
 
     function classificarRisco(sintoma, temperatura) {
       const vermelhos = ["infarto", "avc", "convulsao", "hemorragia", "falta_ar_grave"];
-      const amarelos = ["febre", "vomito", "diarreia", "falta_ar_moderada"];
-
+      const amarelos = ["febre", "vomito", "falta_ar_moderada"];
       if (temperatura >= 39 || vermelhos.includes(sintoma)) return "vermelho";
-      if (amarelos.includes(sintoma)) return "amarelo";
+      if (temperatura >= 37.8 || amarelos.includes(sintoma)) return "amarelo";
       return "verde";
     }
 
@@ -402,24 +170,20 @@
       const observacao = document.getElementById(`obs-${index}`).value;
       const risco = classificarRisco(sintoma, temperatura);
 
-      fetch(API + "/triagem", {
+      fetch(`${API}/triagem`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nome, sintoma, temperatura, alergia, observacao, risco })
       })
-        .then(r => r.json())
-        .then(() => {
-          alert("✅ Triagem realizada com sucesso para " + nome);
-          carregandoPacientes();
-        })
-        .catch(err => {
-          console.error("Erro ao salvar triagem:", err);
-          alert("Erro ao salvar a triagem.");
-        });
+      .then(r => r.json())
+      .then(() => {
+        alert(`✅ Triagem concluída! Risco classificado: ${risco.toUpperCase()}`);
+        carregandoPacientes();
+      })
+      .catch(() => alert("Erro ao salvar a triagem."));
     }
 
     carregandoPacientes();
   </script>
 </body>
-
 </html>
